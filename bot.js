@@ -2,6 +2,7 @@ import { Telegraf } from 'telegraf';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 import fs from 'fs';
+import http from 'http';
 import { products } from './products.js';
 
 // Environment o'zgaruvchilarini yuklash
@@ -177,6 +178,15 @@ bot.launch()
   .catch((err) => {
     console.error("Botni ishga tushirishda xatolik:", err);
   });
+
+// Render uchun HTTP health check server (port ochish shart)
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('Magnat bot ishlayapdi! ✅');
+}).listen(PORT, () => {
+  console.log(`Health check server ${PORT}-portda ishlayapdi`);
+});
 
 // Dastur to'xtatilganda botni ham to'xtatish
 process.once('SIGINT', () => bot.stop('SIGINT'));
